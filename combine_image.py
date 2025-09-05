@@ -5,7 +5,6 @@
 from PIL import Image, ImageOps
 import os
 
-
 # 讀取圖片路徑
 with open("img_path.txt", "r", encoding="utf-8") as f:
     img_paths = [line.strip() for line in f if line.strip()]
