@@ -1,7 +1,7 @@
-# 把 ./finished_pic/ 裡的圖片每五張上下合併成一個圖片
+# 把 ./finished_img/ 裡的圖片每五張上下合併成一個圖片
 # 路徑在 img_path.txt 裡
 # 剩餘的圖片(不到五張)也要合併成一張圖片
-# 存到 ./combined_pic/
+# 存到 ./combined_img/
 from PIL import Image, ImageOps
 import os
 
