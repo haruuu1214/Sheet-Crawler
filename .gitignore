@@ -1,0 +1,8 @@
+.
+__pycache__/
+*_img/
+bgr/
+venv/
+img_path.txt
+sheet_video.mp4
+to_venv.bat

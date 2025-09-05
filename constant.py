@@ -1,0 +1,16 @@
+class Video:
+    url = 'https://www.youtube.com/watch?v=fza2skz9WrQ'
+class Color:
+    class Black:
+        b = 0
+        g = 0
+        r = 0
+    class White:
+        b = 255
+        g = 255
+        r = 255
+    class Video_Background:
+        b = 230
+        g = 241
+        r = 245
+        diff = 5
