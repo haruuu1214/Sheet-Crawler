@@ -4,6 +4,7 @@ import numpy as np
 import cv2
 from constant import Color, Video
 import os
+from PIL import Image, ImageOps
 
 def downloadVideo(url):
     ydl_opts = {
@@ -169,33 +170,87 @@ def delete_pdf(file_path):
         except Exception as e:
             print(f"無法刪除檔案 {file_path}: {e}")
 
-def solve(start_second, end_second):
-    captureFrames(start_second, end_second) # 捕捉畫面
-    cropImagesByTime(start_second, end_second) # 裁切圖片
-    convertGrayByTime(start_second, end_second) # 調整成灰階
-    id1, id2 = determineSectionID(start_second, end_second) # 找出每個段落的左右圖片編號
-    img_paths = []
+def mergeImagesByID(id1, id2) -> list:
+    finished_img_paths = []
     for i in range(len(id1)):
         mergeImageSections(id2[i], id1[i], i + 1)
-        img_paths.append(f'./finished_img/img_{i + 1}.jpg')
-    with open('img_path.txt', 'w') as f:
-        for path in img_paths:
-            f.write(path + '\n')
+        finished_img_paths.append(f'./finished_img/img_{i + 1}.jpg')
+    return finished_img_paths
 
-def main():
+def pad_to_same_width(img, target_width):
+    """把圖片置中補白邊，補到 target_width"""
+    if img.width == target_width:
+        return img
+    # 左右平均補
+    delta = target_width - img.width
+    pad_left = delta // 2
+    pad_right = delta - pad_left
+    return ImageOps.expand(img, (pad_left, 0, pad_right, 0), fill=(255, 255, 255))
+
+def combine_images_vertically(images, save_path):
+    imgs = [Image.open(p) for p in images]
+    # 找最大寬度
+    max_width = max(img.width for img in imgs)
+    # 補齊所有圖片的寬度
+    imgs = [pad_to_same_width(img, max_width) for img in imgs]
+    total_height = sum(img.height for img in imgs)
+    # 建立新圖
+    combined = Image.new("RGB", (max_width, total_height), color=(255, 255, 255))
+    # 往下貼
+    y_offset = 0
+    for img in imgs:
+        combined.paste(img, (0, y_offset))
+        y_offset += img.height
+    combined.save(save_path)
+
+def combineImagesBy5(finished_img_paths):
+    # 每 5 張為一組
+    batch_size = 5
+    combined_img_paths = []
+    for i in range(0, len(finished_img_paths), batch_size):
+        batch = finished_img_paths[i:i + batch_size]
+        save_name = f"./combined_img/combined_{i // batch_size + 1}.jpg"
+        combine_images_vertically(batch, save_name)
+        combined_img_paths.append(save_name)
+    return combined_img_paths
+
+def grayScaleBrighter(combined_img_paths):
+    for img_path in combined_img_paths:
+        # 讀取圖片
+        img = cv2.imread(img_path)
+        # 轉灰階
+        gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+        # 亮度 +20%
+        brighter = cv2.convertScaleAbs(gray, alpha=1.2, beta=0)
+        # 存檔
+        cv2.imwrite(img_path, brighter)
+
+def init():
     delete_pdf("./sheet.pdf")
     delete_mp4("./sheet_video.mp4")
     clearFolder("./gray_img")
     clearFolder("./crop_img")
     clearFolder("./full_img")
     clearFolder("./finished_img")
+    clearFolder("./combined_img")
     os.makedirs("gray_img", exist_ok=True)
     os.makedirs("crop_img", exist_ok=True)
     os.makedirs("full_img", exist_ok=True)
     os.makedirs("finished_img", exist_ok=True)
+    os.makedirs("combined_img", exist_ok=True)
+
+def main():
+    init()
     video_url = Video.url
     video_duration = downloadVideo(video_url)
-    solve(1, video_duration)
+    start_second, end_second = 1, video_duration
+    captureFrames(start_second, end_second) # 捕捉畫面
+    cropImagesByTime(start_second, end_second) # 裁切圖片
+    convertGrayByTime(start_second, end_second) # 調整成灰階
+    id1, id2 = determineSectionID(start_second, end_second) # 找出每個段落的左右圖片編號
+    finished_img_paths = mergeImagesByID(id1, id2) # 合併圖片
+    combined_img_paths = combineImagesBy5(finished_img_paths) # 每五張圖片合併成一張圖片
+    grayScaleBrighter(combined_img_paths) # 調整成灰階並提高亮度
 
 if __name__ == "__main__":
     main()
