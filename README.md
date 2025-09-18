@@ -13,6 +13,12 @@ pip install -r requirements.txt
 python main.py
 ```
 
+也可以加上參數
+
+```
+python main.py -w https://default.com
+```
+
 4. 用 Upscayl 軟體把圖片 2x 清晰化
 5. 自行生成文件
 

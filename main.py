@@ -245,8 +245,8 @@ def main():
     parser.add_argument(
         "-w", "--website",
         type=str,
-        default="https://default.com",   # 預設網址
-        help="Website URL (default: https://default.com)"
+        default="https://youtu.be/Y6CTyWVWh18?si=0Or_qElFMKtdoh4j",   # 預設網址
+        help="Website URL (default: https://youtu.be/Y6CTyWVWh18?si=0Or_qElFMKtdoh4j)"
     )
     args = parser.parse_args()
     Video.url = args.website
