@@ -5,6 +5,7 @@ import cv2
 from constant import Color, Video
 import os
 from PIL import Image, ImageOps
+import argparse
 
 def downloadVideo(url):
     ydl_opts = {
@@ -240,6 +241,17 @@ def init():
     os.makedirs("combined_img", exist_ok=True)
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "-w", "--website",
+        type=str,
+        default="https://default.com",   # 預設網址
+        help="Website URL (default: https://default.com)"
+    )
+    args = parser.parse_args()
+    Video.url = args.website
+    print(f"Website URL: {args.website}")
+
     init()
     video_url = Video.url
     video_duration = downloadVideo(video_url)

@@ -1,5 +1,5 @@
 class Video:
-    url = 'https://www.youtube.com/watch?v=fza2skz9WrQ'
+    url = 'https://youtu.be/Y6CTyWVWh18?si=0Or_qElFMKtdoh4j'
 class Color:
     class Black:
         b = 0
